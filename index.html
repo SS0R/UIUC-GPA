@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UIUC GPA Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.brand.illinois.edu/illinois.css">
+  <style>
+    :root {
+      --blue: #13294b;
+      --orange: #ff5f05;
+      --industrial: #1d58a7;
+      --arches: #009fd4;
+      --patina: #4b9c93;
+      --prairie: #88a91e;
+      --berry: #6b2a5b;
+      --altgeld: #dd3403;
+      --ink: #1f2933;
+      --muted: #627083;
+      --line: #d9dee7;
+      --panel: #f8fafc;
+      --white: #ffffff;
+      --sans: var(--il-font-source-sans, "Source Sans Pro", "Source Sans 3", Arial, sans-serif);
+      --heading: var(--il-font-montserrat, Montserrat, Arial, sans-serif);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1280px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 22px;
+      border-bottom: 3px solid var(--blue);
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--orange);
+      font-family: var(--heading);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--blue);
+      font-family: var(--heading);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1;
+    }
+
+    .source {
+      max-width: 360px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    .source a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration-color: var(--orange);
+      text-underline-offset: 3px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 28px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      align-self: start;
+      padding-right: 22px;
+      border-right: 1px solid var(--line);
+    }
+
+    .control-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .heading-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--blue);
+      font-family: var(--heading);
+      font-size: 0.96rem;
+      line-height: 1.2;
+    }
+
+    .hint,
+    .count {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .level-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .year-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 180px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .term-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--blue);
+      padding: 6px 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .chip:hover,
+    .chip:focus-visible {
+      border-color: var(--orange);
+      outline: none;
+    }
+
+    .chip.active {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .subject-entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    input {
+      min-width: 0;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: var(--ink);
+      background: var(--white);
+    }
+
+    input:focus {
+      border-color: var(--industrial);
+      outline: 2px solid rgba(29, 88, 167, 0.14);
+    }
+
+    .button {
+      height: 38px;
+      border: 1px solid var(--blue);
+      border-radius: 6px;
+      background: var(--blue);
+      color: var(--white);
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    .button.secondary {
+      background: var(--white);
+      color: var(--blue);
+    }
+
+    .button.active {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      border-color: var(--orange);
+      outline: none;
+    }
+
+    .selected-subjects {
+      min-height: 34px;
+    }
+
+    .subject-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--orange);
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--blue);
+      padding: 5px 8px 5px 9px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .subject-chip button {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--panel);
+      color: var(--muted);
+      line-height: 16px;
+      padding: 0;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .segment button {
+      min-height: 38px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .segment button:last-child {
+      border-right: 0;
+    }
+
+    .segment button.active {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .unit-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .chart-area {
+      min-width: 0;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--white);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--blue);
+      font-family: var(--heading);
+      font-size: 1.35rem;
+      line-height: 1.05;
+    }
+
+    .chart-shell {
+      position: relative;
+      min-height: 580px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      padding: 18px 18px 14px;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      display: grid;
+      gap: 4px;
+    }
+
+    .chart-title h2 {
+      font-size: 1.2rem;
+    }
+
+    .chart-tools {
+      display: grid;
+      justify-items: end;
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    .chart-toggle {
+      width: min(240px, 100%);
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px 14px;
+      max-width: 52%;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .chart-tools .legend {
+      max-width: none;
+      justify-content: flex-end;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      height: 480px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tooltip {
+      position: absolute;
+      display: none;
+      min-width: 180px;
+      max-width: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 16px 30px rgba(19, 41, 75, 0.12);
+      padding: 10px 12px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tooltip-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 6px;
+      color: var(--blue);
+      font-family: var(--heading);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tooltip-title span:last-child {
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+
+    .tooltip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tooltip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .tooltip-value {
+      color: var(--blue);
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 90px 18px 18px;
+      display: none;
+      place-items: center;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        padding-right: 0;
+        padding-bottom: 24px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .legend {
+        max-width: none;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 24px, 1280px);
+        padding-top: 18px;
+      }
+
+      header,
+      .chart-head {
+        display: grid;
+      }
+
+      .source {
+        max-width: none;
+        text-align: left;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-shell {
+        min-height: 500px;
+        padding: 14px 10px 10px;
+      }
+
+      .canvas-wrap {
+        height: 390px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <p class="eyebrow">University of Illinois Urbana-Champaign</p>
+        <h1>GPA Trends</h1>
+      </div>
+      <p class="source">
+        Weighted average GPA by academic year from the
+        <a href="https://github.com/wadefagen/datasets/tree/main/gpa" target="_blank" rel="noreferrer">UIUC GPA dataset</a>.
+      </p>
+    </header>
+
+    <main class="layout">
+      <aside class="controls" aria-label="Dashboard filters">
+        <section class="control-group">
+          <div class="control-heading">
+            <h2>Class Level</h2>
+            <div class="heading-actions">
+              <button class="button secondary" id="levelSeparateButton" type="button">Separate</button>
+              <button class="button secondary" id="allLevelsButton" type="button">All</button>
+            </div>
+          </div>
+          <div class="level-list" id="levelChips" aria-label="Course level filters"></div>
+        </section>
+
+        <section class="control-group">
+          <div class="control-heading">
+            <h2>Subjects</h2>
+            <div class="heading-actions">
+              <button class="button secondary" id="subjectSeparateButton" type="button">Separate</button>
+              <button class="button secondary" id="clearSubjectsButton" type="button">All</button>
+            </div>
+          </div>
+          <div class="subject-entry">
+            <input id="subjectInput" list="subjectList" placeholder="MATH, PSYC, MCB..." autocomplete="off">
+            <button class="button" id="addSubjectButton" type="button">Add</button>
+          </div>
+          <datalist id="subjectList"></datalist>
+          <div class="chip-row selected-subjects" id="selectedSubjects" aria-live="polite"></div>
+        </section>
+
+        <section class="control-group">
+          <div class="control-heading">
+            <h2>College / School</h2>
+            <div class="heading-actions">
+              <button class="button secondary" id="unitSeparateButton" type="button">Separate</button>
+              <button class="button secondary" id="clearUnitsButton" type="button">All</button>
+            </div>
+          </div>
+          <div class="unit-list" id="unitFilters"></div>
+        </section>
+
+        <section class="control-group">
+          <div class="control-heading">
+            <h2>Semester Type</h2>
+            <button class="button secondary" id="allTermsButton" type="button">All</button>
+          </div>
+          <div class="term-list" id="termChips" aria-label="Term filters"></div>
+        </section>
+
+        <section class="control-group">
+          <div class="control-heading">
+            <h2>Courses Offered In</h2>
+            <button class="button secondary" id="allCourseYearsButton" type="button">All</button>
+          </div>
+          <div class="year-list" id="courseYearChips" aria-label="Course existence year filters"></div>
+        </section>
+      </aside>
+
+      <section class="chart-area" aria-label="Average GPA chart">
+        <div class="metrics" id="metrics"></div>
+
+        <div class="chart-shell">
+          <div class="chart-head">
+            <div class="chart-title">
+              <h2 id="chartTitle">Average GPA Over Time</h2>
+              <p class="count" id="chartSubtitle">Loading dataset...</p>
+            </div>
+            <div class="chart-tools">
+              <div class="segment chart-toggle" role="group" aria-label="Chart type">
+                <button class="active" id="lineChartButton" type="button">Line</button>
+                <button id="violinChartButton" type="button">Violin</button>
+                <button id="gradeShareChartButton" type="button">Grades</button>
+              </div>
+              <div class="legend" id="legend" aria-label="Chart legend"></div>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="gpaChart" aria-label="Average GPA line chart" role="img"></canvas>
+            <div class="tooltip" id="tooltip"></div>
+            <div class="empty-state" id="emptyState">No matching GPA records.</div>
+          </div>
+        </div>
+
+        <div class="status" id="status"><span class="status-dot"></span><span>Fetching CSV data...</span></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DATA_URL = "https://raw.githubusercontent.com/wadefagen/datasets/refs/heads/main/gpa/uiuc-gpa-dataset.csv";
+    const gradePoints = {
+      "A+": 4, "A": 4, "A-": 3.67,
+      "B+": 3.33, "B": 3, "B-": 2.67,
+      "C+": 2.33, "C": 2, "C-": 1.67,
+      "D+": 1.33, "D": 1, "D-": 0.67,
+      "F": 0
+    };
+    const gradeBands = [
+      { key: "a", label: "A range", grades: ["A+", "A", "A-"], color: "#13294b" },
+      { key: "b", label: "B range", grades: ["B+", "B", "B-"], color: "#1d58a7" },
+      { key: "c", label: "C range", grades: ["C+", "C", "C-"], color: "#009fd4" },
+      { key: "df", label: "D/F", grades: ["D+", "D", "D-", "F"], color: "#ff5f05" }
+    ];
+    const colors = ["#13294b", "#ff5f05", "#1d58a7", "#009fd4", "#4b9c93", "#88a91e", "#6b2a5b", "#dd3403", "#fcb316", "#707372"];
+    const termOrder = ["Fall", "Spring", "Summer", "Winter"];
+    const units = ["Grainger", "Gies", "iSchool", "ACES", "AHS", "Media", "Education", "FAA", "LAS", "Other"];
+    const subjectUnits = {
+      Grainger: new Set(["ABE", "AE", "BIOE", "CEE", "CHBE", "CS", "ECE", "ENG", "GE", "IE", "ME", "MSE", "NE", "NPRE", "SE", "TAM", "TE"]),
+      Gies: new Set(["ACCY", "BADM", "BDI", "BUS", "FIN", "MBA"]),
+      iSchool: new Set(["INFO", "IS", "LIS"]),
+      ACES: new Set(["ACE", "ACES", "AGCM", "AGED", "ALEC", "ANSC", "CPSC", "ETMA", "FSHN", "HDFS", "HORT", "NRES", "NUTR", "PLPA", "TSM"]),
+      AHS: new Set(["AHS", "CHLH", "HK", "IHLT", "KIN", "REHB", "RST", "SHS"]),
+      Media: new Set(["ADV", "CINE", "JOUR", "MACS", "MDIA", "SBC"]),
+      Education: new Set(["CI", "EDUC", "EOL", "EPOL", "EPS", "EPSY", "ERAM", "HRD", "HRE", "SPED"]),
+      FAA: new Set(["ARCH", "ART", "ARTD", "ARTE", "ARTF", "ARTH", "ARTJ", "ARTS", "DANC", "DTX", "FAA", "GSD", "LA", "MUS", "MUSC", "MUSE", "THEA", "UP"]),
+      LAS: new Set(["AAS", "AFRO", "AFST", "AIS", "ANTH", "ARAB", "ASRM", "ASTR", "ATMS", "BCOG", "BCS", "BIOC", "BIOP", "BTW", "CHEM", "CHIN", "CHP", "CLCV", "CMN", "CW", "CWL", "EALC", "ECON", "EIL", "ENGL", "ENSU", "ENVS", "ESE", "ESL", "EURO", "FR", "GCL", "GEOG", "GEOL", "GER", "GGIS", "GLBL", "GRKM", "GS", "GWS", "HIST", "HNDI", "IB", "ITAL", "JAPN", "JS", "KOR", "LAS", "LAST", "LAT", "LING", "LLS", "MATH", "MCB", "MS", "PATH", "PHIL", "PHYS", "POL", "PORT", "PS", "PSM", "PSYC", "REES", "REL", "RHET", "RLST", "RSOC", "RUSS", "SAME", "SCAN", "SLAV", "SLCL", "SOC", "SPAN", "STAT", "SWAH", "TRST", "UKR", "YDSH"])
+    };
+
+    const state = {
+      records: [],
+      subjects: [],
+      levels: [],
+      terms: [],
+      courseYears: [],
+      selectedSubjects: new Set(),
+      selectedLevels: new Set(),
+      selectedTerms: new Set(),
+      selectedCourseYears: new Set(),
+      selectedUnits: new Set(),
+      compareBy: "combined",
+      chartType: "line",
+      hoverYear: null,
+      filteredRecords: [],
+      series: [],
+      years: []
+    };
+
+    const els = {
+      levelChips: document.getElementById("levelChips"),
+      allLevelsButton: document.getElementById("allLevelsButton"),
+      levelSeparateButton: document.getElementById("levelSeparateButton"),
+      courseYearChips: document.getElementById("courseYearChips"),
+      allCourseYearsButton: document.getElementById("allCourseYearsButton"),
+      termChips: document.getElementById("termChips"),
+      allTermsButton: document.getElementById("allTermsButton"),
+      subjectInput: document.getElementById("subjectInput"),
+      subjectList: document.getElementById("subjectList"),
+      addSubjectButton: document.getElementById("addSubjectButton"),
+      clearSubjectsButton: document.getElementById("clearSubjectsButton"),
+      subjectSeparateButton: document.getElementById("subjectSeparateButton"),
+      selectedSubjects: document.getElementById("selectedSubjects"),
+      unitSeparateButton: document.getElementById("unitSeparateButton"),
+      clearUnitsButton: document.getElementById("clearUnitsButton"),
+      unitFilters: document.getElementById("unitFilters"),
+      lineChartButton: document.getElementById("lineChartButton"),
+      violinChartButton: document.getElementById("violinChartButton"),
+      gradeShareChartButton: document.getElementById("gradeShareChartButton"),
+      metrics: document.getElementById("metrics"),
+      chartTitle: document.getElementById("chartTitle"),
+      subtitle: document.getElementById("chartSubtitle"),
+      legend: document.getElementById("legend"),
+      canvas: document.getElementById("gpaChart"),
+      wrap: document.getElementById("canvasWrap"),
+      tooltip: document.getElementById("tooltip"),
+      emptyState: document.getElementById("emptyState"),
+      status: document.getElementById("status")
+    };
+
+    const ctx = els.canvas.getContext("2d");
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let value = "";
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && quoted && next === '"') {
+          value += '"';
+          i += 1;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          row.push(value);
+          value = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(value);
+          if (row.some(Boolean)) rows.push(row);
+          row = [];
+          value = "";
+        } else {
+          value += char;
+        }
+      }
+
+      if (value || row.length) {
+        row.push(value);
+        rows.push(row);
+      }
+
+      const headers = rows.shift();
+      return rows.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] || ""])));
+    }
+
+    function toNumber(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function prepareRecord(row) {
+      let points = 0;
+      let graded = 0;
+      const bands = Object.fromEntries(gradeBands.map((band) => [band.key, 0]));
+
+      Object.entries(gradePoints).forEach(([grade, point]) => {
+        const count = toNumber(row[grade]);
+        points += count * point;
+        graded += count;
+      });
+      gradeBands.forEach((band) => {
+        bands[band.key] = band.grades.reduce((sum, grade) => sum + toNumber(row[grade]), 0);
+      });
+
+      const number = parseInt(row.Number, 10);
+      const level = Number.isFinite(number) ? Math.floor(number / 100) * 100 : null;
+
+      return {
+        year: parseInt(row.Year, 10),
+        term: row.Term.trim(),
+        subject: row.Subject.trim().toUpperCase(),
+        number,
+        courseKey: `${row.Subject.trim().toUpperCase()} ${Number.isFinite(number) ? number : row.Number}`,
+        level,
+        students: toNumber(row.Students),
+        graded,
+        bands,
+        sectionGpa: graded ? points / graded : null,
+        points
+      };
+    }
+
+    function addToBucket(map, key, record) {
+      if (!map.has(key)) map.set(key, { points: 0, graded: 0, students: 0, sections: 0, bands: Object.fromEntries(gradeBands.map((band) => [band.key, 0])) });
+      const bucket = map.get(key);
+      bucket.points += record.points;
+      bucket.graded += record.graded;
+      bucket.students += record.students;
+      bucket.sections += 1;
+      gradeBands.forEach((band) => {
+        bucket.bands[band.key] += record.bands[band.key];
+      });
+    }
+
+    function selectedSubjectLabel() {
+      if (!state.selectedSubjects.size) return "All subjects";
+      return Array.from(state.selectedSubjects).sort().join(" + ");
+    }
+
+    function isLevelSelected(record) {
+      return record.level !== null && state.selectedLevels.has(record.level);
+    }
+
+    function unitForSubject(subject) {
+      const match = Object.entries(subjectUnits).find(([, subjectSet]) => subjectSet.has(subject));
+      return match ? match[0] : "Other";
+    }
+
+    function isUnitSelected(record) {
+      return state.selectedUnits.has(unitForSubject(record.subject));
+    }
+
+    function isTermSelected(record) {
+      return state.selectedTerms.has(record.term);
+    }
+
+    function courseKeysForSelectedYears() {
+      if (state.selectedCourseYears.size === state.courseYears.length) return null;
+      return new Set(
+        state.records
+          .filter((record) => state.selectedCourseYears.has(record.year))
+          .map((record) => record.courseKey)
+      );
+    }
+
+    function filteredRecords() {
+      const selectedCourseKeys = courseKeysForSelectedYears();
+      return state.records.filter((record) => {
+        const subjectMatch = !state.selectedSubjects.size || state.selectedSubjects.has(record.subject);
+        const courseYearMatch = !selectedCourseKeys || selectedCourseKeys.has(record.courseKey);
+        return subjectMatch && courseYearMatch && isLevelSelected(record) && isTermSelected(record) && isUnitSelected(record) && record.graded > 0;
+      });
+    }
+
+    function buildSeries(records) {
+      return groupedRecords(records).map((group, index) => {
+        const yearly = new Map();
+        group.records.forEach((record) => addToBucket(yearly, record.year, record));
+        return {
+          name: group.name,
+          color: colors[index % colors.length],
+          points: mapToPoints(yearly)
+        };
+      }).filter((item) => item.points.length);
+    }
+
+    function groupedRecords(records) {
+      if (state.compareBy === "subject" && state.selectedSubjects.size) {
+        return Array.from(state.selectedSubjects).sort().map((subject) => ({
+          name: subject,
+          records: records.filter((record) => record.subject === subject)
+        }));
+      }
+      if (state.compareBy === "level") {
+        return levelNamesForSeries().map((level) => ({
+          name: labelForLevel(level),
+          records: records.filter((record) => record.level === level)
+        }));
+      }
+      if (state.compareBy === "unit") {
+        return unitNamesForSeries().map((unit) => ({
+          name: unit,
+          records: records.filter((record) => unitForSubject(record.subject) === unit)
+        }));
+      }
+      return [{ name: selectedSubjectLabel(), records }];
+    }
+
+    function unitNamesForSeries() {
+      return units.filter((unit) => state.selectedUnits.has(unit));
+    }
+
+    function levelNamesForSeries() {
+      return state.levels.filter((level) => state.selectedLevels.has(level));
+    }
+
+    function mapToPoints(map) {
+      return Array.from(map.entries())
+        .map(([year, bucket]) => ({
+          year,
+          gpa: bucket.graded ? bucket.points / bucket.graded : null,
+          graded: bucket.graded,
+          students: bucket.students,
+          sections: bucket.sections,
+          bands: bucket.bands
+        }))
+        .filter((point) => point.gpa !== null)
+        .sort((a, b) => a.year - b.year);
+    }
+
+    function update() {
+      const records = filteredRecords();
+      state.filteredRecords = records;
+      state.series = buildSeries(records);
+      state.years = Array.from(new Set(state.series.flatMap((series) => series.points.map((point) => point.year)))).sort((a, b) => a - b);
+
+      renderSubjectChips();
+      renderLevelChips();
+      renderTermChips();
+      renderCourseYearChips();
+      renderUnitChips();
+      renderCompareButtons();
+      renderChartTypeButtons();
+      renderMetrics(records);
+      renderLegend();
+      drawChart();
+    }
+
+    function renderMetrics(records) {
+      const totals = records.reduce((acc, record) => {
+        acc.points += record.points;
+        acc.graded += record.graded;
+        acc.students += record.students;
+        acc.sections += 1;
+        acc.years.add(record.year);
+        return acc;
+      }, { points: 0, graded: 0, students: 0, sections: 0, years: new Set() });
+
+      const avg = totals.graded ? (totals.points / totals.graded).toFixed(2) : "--";
+      const yearRange = totals.years.size ? `${Math.min(...totals.years)}-${Math.max(...totals.years)}` : "--";
+      const metrics = [
+        ["Average GPA", avg],
+        ["Grades", formatNumber(totals.graded)],
+        ["Course Sections", formatNumber(totals.sections)],
+        ["Years", yearRange]
+      ];
+
+      els.metrics.innerHTML = metrics.map(([label, value]) => `
+        <div class="metric">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </div>
+      `).join("");
+
+      els.subtitle.textContent = `${selectedSubjectLabel()} | ${unitLabel()} | ${levelLabel()} | ${termLabel()} | ${courseYearLabel()} | ${formatNumber(totals.graded)} grades`;
+    }
+
+    function levelLabel() {
+      if (state.selectedLevels.size === state.levels.length) return "All levels";
+      return state.levels.filter((level) => state.selectedLevels.has(level)).map(labelForLevel).join(", ");
+    }
+
+    function labelForLevel(level) {
+      return level === 0 ? "000s" : `${level}s`;
+    }
+
+    function unitLabel() {
+      if (!state.selectedUnits.size || state.selectedUnits.size === units.length) return "All colleges";
+      return units.filter((unit) => state.selectedUnits.has(unit)).join(", ");
+    }
+
+    function termLabel() {
+      if (state.selectedTerms.size === state.terms.length) return "All terms";
+      return state.terms.filter((term) => state.selectedTerms.has(term)).join(", ");
+    }
+
+    function courseYearLabel() {
+      if (state.selectedCourseYears.size === state.courseYears.length) return "Courses from all years";
+      return `Courses offered in ${state.courseYears.filter((year) => state.selectedCourseYears.has(year)).join(", ")}`;
+    }
+
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString("en-US");
+    }
+
+    function renderLegend() {
+      if (state.chartType === "grades") {
+        els.legend.innerHTML = gradeBands.map((band) => `
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:${band.color}"></span>
+            ${band.label}
+          </span>
+        `).join("");
+        return;
+      }
+      els.legend.innerHTML = state.series.map((series) => `
+        <span class="legend-item">
+          <span class="legend-swatch" style="background:${series.color}"></span>
+          ${series.name}
+        </span>
+      `).join("");
+    }
+
+    function renderLevelChips() {
+      els.levelChips.innerHTML = state.levels.map((level) => {
+        const active = state.selectedLevels.has(level) ? " active" : "";
+        return `<button class="chip${active}" type="button" data-level="${level}" aria-pressed="${state.selectedLevels.has(level)}">${labelForLevel(level)}</button>`;
+      }).join("");
+
+      els.levelChips.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const level = Number(button.dataset.level);
+          if (state.selectedLevels.has(level)) {
+            state.selectedLevels.delete(level);
+          } else {
+            state.selectedLevels.add(level);
+          }
+          if (!state.selectedLevels.size) state.levels.forEach((item) => state.selectedLevels.add(item));
+          update();
+        });
+      });
+    }
+
+    function renderCourseYearChips() {
+      els.courseYearChips.innerHTML = state.courseYears.map((year) => {
+        const active = state.selectedCourseYears.has(year) ? " active" : "";
+        return `<button class="chip${active}" type="button" data-course-year="${year}" aria-pressed="${state.selectedCourseYears.has(year)}">${year}</button>`;
+      }).join("");
+
+      els.courseYearChips.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const year = Number(button.dataset.courseYear);
+          if (state.selectedCourseYears.size === state.courseYears.length) {
+            state.selectedCourseYears = new Set([year]);
+          } else if (state.selectedCourseYears.has(year)) {
+            state.selectedCourseYears.delete(year);
+          } else {
+            state.selectedCourseYears.add(year);
+          }
+          if (!state.selectedCourseYears.size) state.courseYears.forEach((item) => state.selectedCourseYears.add(item));
+          update();
+        });
+      });
+    }
+
+    function renderTermChips() {
+      els.termChips.innerHTML = state.terms.map((term) => {
+        const active = state.selectedTerms.has(term) ? " active" : "";
+        return `<button class="chip${active}" type="button" data-term="${term}" aria-pressed="${state.selectedTerms.has(term)}">${term}</button>`;
+      }).join("");
+
+      els.termChips.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const term = button.dataset.term;
+          if (state.selectedTerms.has(term)) {
+            state.selectedTerms.delete(term);
+          } else {
+            state.selectedTerms.add(term);
+          }
+          if (!state.selectedTerms.size) state.terms.forEach((item) => state.selectedTerms.add(item));
+          update();
+        });
+      });
+    }
+
+    function renderUnitChips() {
+      els.unitFilters.innerHTML = units.map((unit) => {
+          const active = state.selectedUnits.has(unit) ? " active" : "";
+          return `<button class="chip${active}" type="button" data-unit="${unit}" aria-pressed="${state.selectedUnits.has(unit)}">${unit}</button>`;
+        }).join("");
+
+      els.unitFilters.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const unit = button.dataset.unit;
+          if (state.selectedUnits.has(unit)) {
+            state.selectedUnits.delete(unit);
+          } else {
+            state.selectedUnits.add(unit);
+          }
+          update();
+        });
+      });
+    }
+
+    function renderSubjectChips() {
+      if (!state.selectedSubjects.size) {
+        els.selectedSubjects.innerHTML = '<p class="hint">All subjects selected</p>';
+        return;
+      }
+
+      els.selectedSubjects.innerHTML = Array.from(state.selectedSubjects).sort().map((subject, index) => `
+        <span class="subject-chip" style="border-left-color:${colors[index % colors.length]}">
+          ${subject}
+          <button type="button" aria-label="Remove ${subject}" data-subject="${subject}">x</button>
+        </span>
+      `).join("");
+
+      els.selectedSubjects.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.selectedSubjects.delete(button.dataset.subject);
+          update();
+        });
+      });
+    }
+
+    function renderCompareButtons() {
+      els.levelSeparateButton.classList.toggle("active", state.compareBy === "level");
+      els.subjectSeparateButton.classList.toggle("active", state.compareBy === "subject");
+      els.unitSeparateButton.classList.toggle("active", state.compareBy === "unit");
+    }
+
+    function renderChartTypeButtons() {
+      els.lineChartButton.classList.toggle("active", state.chartType === "line");
+      els.violinChartButton.classList.toggle("active", state.chartType === "violin");
+      els.gradeShareChartButton.classList.toggle("active", state.chartType === "grades");
+      els.chartTitle.textContent = state.chartType === "violin"
+        ? "GPA Distribution by Year"
+        : state.chartType === "grades"
+          ? "Grade Share by Year"
+          : "Average GPA Over Time";
+    }
+
+    function drawChart() {
+      const rect = els.wrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      els.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      els.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const hasData = state.series.length && state.years.length;
+      els.emptyState.style.display = hasData ? "none" : "grid";
+      if (!hasData) return;
+
+      const padding = {
+        left: width < 560 ? 48 : 64,
+        right: 18,
+        top: 24,
+        bottom: 46
+      };
+      const plot = {
+        x: padding.left,
+        y: padding.top,
+        width: width - padding.left - padding.right,
+        height: height - padding.top - padding.bottom
+      };
+
+      const gpas = state.series.flatMap((series) => series.points.map((point) => point.gpa));
+      const minGpa = Math.max(0, Math.floor((Math.min(...gpas) - 0.12) * 4) / 4);
+      const maxGpa = Math.min(4, Math.ceil((Math.max(...gpas) + 0.12) * 4) / 4);
+      const yMin = state.chartType === "violin" ? 0 : state.chartType === "grades" ? 0 : (minGpa === maxGpa ? Math.max(0, minGpa - 0.5) : minGpa);
+      const yMax = state.chartType === "violin" ? 4 : state.chartType === "grades" ? 100 : (minGpa === maxGpa ? Math.min(4, maxGpa + 0.5) : maxGpa);
+
+      const xForYear = (year) => {
+        if (state.years.length === 1) return plot.x + plot.width / 2;
+        const index = state.years.indexOf(year);
+        return plot.x + (index / (state.years.length - 1)) * plot.width;
+      };
+      const yForGpa = (gpa) => plot.y + (1 - ((gpa - yMin) / (yMax - yMin || 1))) * plot.height;
+
+      if (state.chartType === "grades") {
+        drawPercentGrid(plot, yForGpa);
+      } else {
+        drawGrid(plot, yMin, yMax, yForGpa);
+      }
+      drawXAxis(plot, xForYear);
+
+      if (state.chartType === "grades") {
+        drawGradeShareBars(plot, yForGpa, xForYear);
+        return;
+      }
+
+      if (state.chartType === "violin") {
+        drawViolins(plot, yForGpa, xForYear);
+        return;
+      }
+
+      if (state.hoverYear !== null && state.years.includes(state.hoverYear)) {
+        const x = xForYear(state.hoverYear);
+        ctx.save();
+        ctx.strokeStyle = "rgba(19, 41, 75, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, plot.y);
+        ctx.lineTo(x, plot.y + plot.height);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      state.series.forEach((series) => {
+        drawLine(series, xForYear, yForGpa);
+      });
+    }
+
+    function drawGrid(plot, yMin, yMax, yForGpa) {
+      const ticks = 5;
+      ctx.save();
+      ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#627083";
+      ctx.strokeStyle = "#e7ebf0";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= ticks; i += 1) {
+        const value = yMin + ((yMax - yMin) / ticks) * i;
+        const y = yForGpa(value);
+        ctx.beginPath();
+        ctx.moveTo(plot.x, y);
+        ctx.lineTo(plot.x + plot.width, y);
+        ctx.stroke();
+        ctx.fillText(value.toFixed(2), 8, y);
+      }
+
+      ctx.restore();
+    }
+
+    function drawPercentGrid(plot, yForValue) {
+      ctx.save();
+      ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#627083";
+      ctx.strokeStyle = "#e7ebf0";
+      ctx.lineWidth = 1;
+      [0, 25, 50, 75, 100].forEach((value) => {
+        const y = yForValue(value);
+        ctx.beginPath();
+        ctx.moveTo(plot.x, y);
+        ctx.lineTo(plot.x + plot.width, y);
+        ctx.stroke();
+        ctx.fillText(`${value}%`, 8, y);
+      });
+      ctx.restore();
+    }
+
+    function drawGradeShareBars(plot, yForValue, xForYear) {
+      const barSeries = state.series.filter((series) => series.points.length);
+      const yearSpacing = state.years.length > 1 ? plot.width / (state.years.length - 1) : plot.width;
+      const clusterWidth = Math.min(92, Math.max(34, yearSpacing * 0.72));
+      const barWidth = Math.max(5, Math.min(28, clusterWidth / Math.max(1, barSeries.length) - 2));
+
+      ctx.save();
+      barSeries.forEach((series, seriesIndex) => {
+        state.years.forEach((year) => {
+          const point = series.points.find((item) => item.year === year);
+          if (!point || !point.graded) return;
+          const x = xForYear(year) - clusterWidth / 2 + seriesIndex * (clusterWidth / Math.max(1, barSeries.length)) + (clusterWidth / Math.max(1, barSeries.length) - barWidth) / 2;
+          let cumulative = 0;
+          gradeBands.forEach((band) => {
+            const share = (point.bands[band.key] / point.graded) * 100;
+            const bottom = yForValue(cumulative);
+            cumulative += share;
+            const nextTop = yForValue(cumulative);
+            ctx.fillStyle = band.color;
+            ctx.fillRect(x, nextTop, barWidth, bottom - nextTop);
+          });
+        });
+      });
+      ctx.restore();
+    }
+
+    function drawViolins(plot, yForGpa, xForYear) {
+      const groups = groupedRecords(state.filteredRecords).filter((group) => group.records.length);
+      const bins = 24;
+      const binSize = 4 / bins;
+      const yearSpacing = state.years.length > 1 ? plot.width / (state.years.length - 1) : plot.width;
+      const clusterWidth = Math.min(90, Math.max(34, yearSpacing * 0.72));
+      const violinSlot = Math.max(8, clusterWidth / Math.max(1, groups.length));
+
+      const densities = groups.map((group, groupIndex) => {
+        const byYear = new Map();
+        group.records.forEach((record) => {
+          if (record.sectionGpa === null) return;
+          if (!byYear.has(record.year)) byYear.set(record.year, Array.from({ length: bins }, () => 0));
+          const index = Math.min(bins - 1, Math.max(0, Math.floor(record.sectionGpa / binSize)));
+          byYear.get(record.year)[index] += record.graded;
+        });
+        return { group, color: colors[groupIndex % colors.length], byYear };
+      });
+
+      const maxDensity = Math.max(1, ...densities.flatMap((item) => Array.from(item.byYear.values()).flat()));
+      ctx.save();
+      densities.forEach((item, groupIndex) => {
+        state.years.forEach((year) => {
+          const binsForYear = item.byYear.get(year);
+          if (!binsForYear) return;
+          const center = xForYear(year) - clusterWidth / 2 + violinSlot * groupIndex + violinSlot / 2;
+          const maxHalfWidth = Math.max(3, violinSlot * 0.42);
+          drawSingleViolin(center, binsForYear, maxDensity, maxHalfWidth, yForGpa, item.color, bins, binSize);
+        });
+      });
+      ctx.restore();
+    }
+
+    function drawSingleViolin(center, binsForYear, maxDensity, maxHalfWidth, yForGpa, color, bins, binSize) {
+      const left = [];
+      const right = [];
+      for (let index = 0; index < bins; index += 1) {
+        const gpa = index * binSize + binSize / 2;
+        const y = yForGpa(gpa);
+        const width = (binsForYear[index] / maxDensity) * maxHalfWidth;
+        left.push([center - width, y]);
+        right.unshift([center + width, y]);
+      }
+
+      ctx.beginPath();
+      [...left, ...right].forEach(([x, y], index) => {
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(color, 0.22);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.fill();
+      ctx.stroke();
+
+      const total = binsForYear.reduce((sum, value) => sum + value, 0);
+      const weighted = binsForYear.reduce((sum, value, index) => sum + value * (index * binSize + binSize / 2), 0);
+      if (total) {
+        ctx.beginPath();
+        ctx.fillStyle = color;
+        ctx.arc(center, yForGpa(weighted / total), 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function drawXAxis(plot, xForYear) {
+      ctx.save();
+      ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#627083";
+      ctx.strokeStyle = "#13294b";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(plot.x, plot.y + plot.height);
+      ctx.lineTo(plot.x + plot.width, plot.y + plot.height);
+      ctx.stroke();
+
+      const maxLabels = Math.floor(plot.width / 58);
+      const step = Math.max(1, Math.ceil(state.years.length / Math.max(1, maxLabels)));
+      state.years.forEach((year, index) => {
+        if (index % step !== 0) return;
+        const x = xForYear(year);
+        ctx.fillText(String(year), x, plot.y + plot.height + 12);
+      });
+      ctx.restore();
+    }
+
+    function drawLine(series, xForYear, yForGpa) {
+      const points = series.points.filter((point) => state.years.includes(point.year));
+      if (!points.length) return;
+
+      ctx.save();
+      ctx.strokeStyle = series.color;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        const x = xForYear(point.year);
+        const y = yForGpa(point.gpa);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      points.forEach((point) => {
+        const x = xForYear(point.year);
+        const y = yForGpa(point.gpa);
+        const active = state.hoverYear === point.year;
+        ctx.beginPath();
+        ctx.fillStyle = active ? "#ffffff" : series.color;
+        ctx.arc(x, y, active ? 4.5 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        if (active) {
+          ctx.strokeStyle = series.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    function addSubject(value) {
+      const subject = value.trim().toUpperCase();
+      if (!subject) return;
+      if (state.subjects.includes(subject)) {
+        state.selectedSubjects.add(subject);
+        els.subjectInput.value = "";
+        update();
+      } else {
+        els.subjectInput.setCustomValidity("Unknown subject");
+        els.subjectInput.reportValidity();
+        setTimeout(() => els.subjectInput.setCustomValidity(""), 1200);
+      }
+    }
+
+    function showTooltip(event) {
+      if (!state.years.length) return;
+      const rect = els.canvas.getBoundingClientRect();
+      const width = rect.width;
+      const paddingLeft = width < 560 ? 48 : 64;
+      const plotWidth = width - paddingLeft - 18;
+      const x = Math.max(paddingLeft, Math.min(width - 18, event.clientX - rect.left));
+      const ratio = plotWidth ? (x - paddingLeft) / plotWidth : 0;
+      const index = Math.round(ratio * (state.years.length - 1));
+      state.hoverYear = state.years[Math.max(0, Math.min(state.years.length - 1, index))];
+
+      const tooltipPoints = state.series.map((series) => {
+        const point = series.points.find((item) => item.year === state.hoverYear);
+        return point ? { series, point } : null;
+      }).filter(Boolean);
+      const totalGrades = tooltipPoints.reduce((sum, item) => sum + item.point.graded, 0);
+
+      const rows = tooltipPoints.map(({ series, point }) => {
+        return `
+          <div class="tooltip-row">
+            <span class="tooltip-label"><span class="tooltip-dot" style="background:${series.color}"></span>${series.name}</span>
+            <span class="tooltip-value">${point.gpa.toFixed(2)}</span>
+          </div>
+        `;
+      }).join("");
+
+      els.tooltip.innerHTML = `
+        <div class="tooltip-title">
+          <span>${state.hoverYear}</span>
+          <span>${formatNumber(totalGrades)} grades</span>
+        </div>
+        ${rows}
+      `;
+      els.tooltip.style.display = "block";
+
+      const tooltipX = Math.min(rect.width - 270, Math.max(10, event.clientX - rect.left + 14));
+      const tooltipY = Math.min(rect.height - 150, Math.max(10, event.clientY - rect.top + 14));
+      els.tooltip.style.left = `${tooltipX}px`;
+      els.tooltip.style.top = `${tooltipY}px`;
+      drawChart();
+    }
+
+    function hideTooltip() {
+      state.hoverYear = null;
+      els.tooltip.style.display = "none";
+      drawChart();
+    }
+
+    function bindEvents() {
+      els.allLevelsButton.addEventListener("click", () => {
+        state.selectedLevels = new Set(state.levels);
+        if (state.compareBy === "level") state.compareBy = "combined";
+        update();
+      });
+
+      els.levelSeparateButton.addEventListener("click", () => {
+        state.compareBy = state.compareBy === "level" ? "combined" : "level";
+        update();
+      });
+
+      els.allCourseYearsButton.addEventListener("click", () => {
+        state.selectedCourseYears = new Set(state.courseYears);
+        update();
+      });
+
+      els.allTermsButton.addEventListener("click", () => {
+        state.selectedTerms = new Set(state.terms);
+        update();
+      });
+
+      els.lineChartButton.addEventListener("click", () => {
+        state.chartType = "line";
+        update();
+      });
+
+      els.violinChartButton.addEventListener("click", () => {
+        state.chartType = "violin";
+        hideTooltip();
+        update();
+      });
+
+      els.gradeShareChartButton.addEventListener("click", () => {
+        state.chartType = "grades";
+        hideTooltip();
+        update();
+      });
+
+      els.addSubjectButton.addEventListener("click", () => addSubject(els.subjectInput.value));
+      els.subjectInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addSubject(els.subjectInput.value);
+        }
+      });
+
+      els.clearSubjectsButton.addEventListener("click", () => {
+        state.selectedSubjects.clear();
+        if (state.compareBy === "subject") state.compareBy = "combined";
+        update();
+      });
+
+      els.subjectSeparateButton.addEventListener("click", () => {
+        state.compareBy = state.compareBy === "subject" ? "combined" : "subject";
+        update();
+      });
+
+      els.unitSeparateButton.addEventListener("click", () => {
+        state.compareBy = state.compareBy === "unit" ? "combined" : "unit";
+        update();
+      });
+
+      els.clearUnitsButton.addEventListener("click", () => {
+        state.selectedUnits = new Set(units);
+        update();
+      });
+
+      els.wrap.addEventListener("mousemove", showTooltip);
+      els.wrap.addEventListener("mouseleave", hideTooltip);
+      window.addEventListener("resize", drawChart);
+    }
+
+    async function loadData() {
+      try {
+        const response = await fetch(DATA_URL);
+        if (!response.ok) throw new Error(`CSV request failed with ${response.status}`);
+        const text = await response.text();
+        const rows = parseCSV(text);
+        state.records = rows.map(prepareRecord).filter((record) => Number.isFinite(record.year) && record.year < 2026 && record.subject);
+        state.subjects = Array.from(new Set(state.records.map((record) => record.subject))).sort();
+        state.levels = Array.from(new Set(state.records.map((record) => record.level).filter((level) => level !== null))).sort((a, b) => a - b);
+        state.terms = termOrder.filter((term) => state.records.some((record) => record.term === term));
+        state.courseYears = Array.from(new Set(state.records.map((record) => record.year))).sort((a, b) => a - b);
+        state.selectedLevels = new Set(state.levels);
+        state.selectedTerms = new Set(state.terms);
+        state.selectedCourseYears = new Set(state.courseYears);
+        state.selectedUnits = new Set(units);
+
+        els.subjectList.innerHTML = state.subjects.map((subject) => `<option value="${subject}"></option>`).join("");
+        els.status.innerHTML = `<span class="status-dot"></span><span>Loaded ${formatNumber(state.records.length)} records from ${Math.min(...state.records.map((record) => record.year))}-${Math.max(...state.records.map((record) => record.year))}.</span>`;
+        update();
+      } catch (error) {
+        els.status.innerHTML = `<span class="status-dot"></span><span>Could not load the CSV. Try running this page from a local web server.</span>`;
+        els.emptyState.style.display = "grid";
+        els.emptyState.textContent = error.message;
+      }
+    }
+
+    bindEvents();
+    loadData();
+  </script>
+</body>
+</html>
