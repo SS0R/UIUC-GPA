@@ -618,15 +618,21 @@
         <section class="control-group">
           <div class="control-heading">
             <h2>Semester Type</h2>
-            <button class="button secondary" id="allTermsButton" type="button">All</button>
+            <div class="heading-actions">
+              <button class="button secondary" id="termSeparateButton" type="button">Separate</button>
+              <button class="button secondary" id="allTermsButton" type="button">All</button>
+            </div>
           </div>
           <div class="term-list" id="termChips" aria-label="Term filters"></div>
         </section>
 
         <section class="control-group">
           <div class="control-heading">
-            <h2>Courses Offered In</h2>
-            <button class="button secondary" id="allCourseYearsButton" type="button">All</button>
+            <h2>Offered In</h2>
+            <div class="heading-actions">
+              <button class="button secondary" id="courseYearSeparateButton" type="button">Separate</button>
+              <button class="button secondary" id="allCourseYearsButton" type="button">All</button>
+            </div>
           </div>
           <div class="year-list" id="courseYearChips" aria-label="Course existence year filters"></div>
         </section>
@@ -718,8 +724,10 @@
       levelSeparateButton: document.getElementById("levelSeparateButton"),
       courseYearChips: document.getElementById("courseYearChips"),
       allCourseYearsButton: document.getElementById("allCourseYearsButton"),
+      courseYearSeparateButton: document.getElementById("courseYearSeparateButton"),
       termChips: document.getElementById("termChips"),
       allTermsButton: document.getElementById("allTermsButton"),
+      termSeparateButton: document.getElementById("termSeparateButton"),
       subjectInput: document.getElementById("subjectInput"),
       subjectList: document.getElementById("subjectList"),
       addSubjectButton: document.getElementById("addSubjectButton"),
@@ -863,6 +871,14 @@
       );
     }
 
+    function courseKeysForYear(year) {
+      return new Set(
+        state.records
+          .filter((record) => record.year === year)
+          .map((record) => record.courseKey)
+      );
+    }
+
     function filteredRecords() {
       const selectedCourseKeys = courseKeysForSelectedYears();
       return state.records.filter((record) => {
@@ -903,6 +919,21 @@
           records: records.filter((record) => unitForSubject(record.subject) === unit)
         }));
       }
+      if (state.compareBy === "term") {
+        return termNamesForSeries().map((term) => ({
+          name: term,
+          records: records.filter((record) => record.term === term)
+        }));
+      }
+      if (state.compareBy === "courseYear") {
+        return courseYearNamesForSeries().map((year) => {
+          const courseKeys = courseKeysForYear(year);
+          return {
+            name: String(year),
+            records: records.filter((record) => courseKeys.has(record.courseKey))
+          };
+        });
+      }
       return [{ name: selectedSubjectLabel(), records }];
     }
 
@@ -912,6 +943,14 @@
 
     function levelNamesForSeries() {
       return state.levels.filter((level) => state.selectedLevels.has(level));
+    }
+
+    function termNamesForSeries() {
+      return state.terms.filter((term) => state.selectedTerms.has(term));
+    }
+
+    function courseYearNamesForSeries() {
+      return state.courseYears.filter((year) => state.selectedCourseYears.has(year));
     }
 
     function mapToPoints(map) {
@@ -996,7 +1035,7 @@
 
     function courseYearLabel() {
       if (state.selectedCourseYears.size === state.courseYears.length) return "Courses from all years";
-      return `Courses offered in ${state.courseYears.filter((year) => state.selectedCourseYears.has(year)).join(", ")}`;
+      return `Offered in ${state.courseYears.filter((year) => state.selectedCourseYears.has(year)).join(", ")}`;
     }
 
     function formatNumber(value) {
@@ -1127,6 +1166,8 @@
       els.levelSeparateButton.classList.toggle("active", state.compareBy === "level");
       els.subjectSeparateButton.classList.toggle("active", state.compareBy === "subject");
       els.unitSeparateButton.classList.toggle("active", state.compareBy === "unit");
+      els.termSeparateButton.classList.toggle("active", state.compareBy === "term");
+      els.courseYearSeparateButton.classList.toggle("active", state.compareBy === "courseYear");
     }
 
     function renderChartTypeButtons() {
@@ -1492,8 +1533,18 @@
         update();
       });
 
+      els.courseYearSeparateButton.addEventListener("click", () => {
+        state.compareBy = state.compareBy === "courseYear" ? "combined" : "courseYear";
+        update();
+      });
+
       els.allTermsButton.addEventListener("click", () => {
         state.selectedTerms = new Set(state.terms);
+        update();
+      });
+
+      els.termSeparateButton.addEventListener("click", () => {
+        state.compareBy = state.compareBy === "term" ? "combined" : "term";
         update();
       });
 
